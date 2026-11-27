@@ -1,0 +1,399 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FinWise | AI Finance Agent</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <aside class="sidebar">
+            <div class="logo">
+                <span class="logo-icon">F</span>
+                <h2>FinWise</h2>
+            </div>
+
+            <p class="menu-label">WORKSPACE</p>
+
+            <nav>
+                <a href="#" class="nav-item active">▦ Overview</a>
+                <a href="#spending" class="nav-item">◷ Spending</a>
+                <a href="#budgets" class="nav-item">▤ Budgets</a>
+                <a href="#alerts" class="nav-item">⚠ Anomalies</a>
+                <a href="#insights" class="nav-item">✦ AI Insights</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="ai-status">
+                    <span class="status-dot"></span>
+                    AI Agents Ready
+                </div>
+                <p>FinWise v1.0</p>
+            </div>
+        </aside>
+
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h1>Financial Overview</h1>
+                    <p>Your personal finance intelligence dashboard</p>
+                </div>
+
+                <button class="primary-button" onclick="loadDashboard()">
+                    ↻ Refresh Analysis
+                </button>
+            </header>
+
+
+            <section class="welcome">
+                <div>
+                    <p class="eyebrow">YOUR FINANCIAL ASSISTANT</p>
+                    <span class="tag">DEMO MODE · CSV-BASED ANALYSIS</span>
+                    <h2>Make smarter financial decisions.</h2>
+                    <p>Let your AI agents analyse your spending and help you save more.</p>
+                </div>
+                <div class="welcome-icon">✦</div>
+            </section>
+
+
+            <section class="panel upload-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Upload Transactions</h3>
+                        <p>Import your bank transaction history using a CSV file</p>
+                    </div>
+                    <span class="tag">CSV Upload</span>
+                </div>
+
+                <div class="upload-content">
+                    <div class="upload-input">
+                        <input
+                            type="file"
+                            id="csv-file"
+                            accept=".csv,text/csv"
+                        >
+
+                        <button
+                            class="primary-button"
+                            id="upload-button"
+                            onclick="uploadTransactions()"
+                        >
+                            ↑ Upload CSV
+                        </button>
+                    </div>
+
+                    <p id="upload-status" class="muted">
+                        Select a CSV file to import your transactions.
+                    </p>
+
+                    <p class="upload-hint">
+                        Required columns: date, description, amount, type.
+                        Maximum file size: 5 MB.
+                    </p>
+                </div>
+            </section>
+
+
+            <section class="panel agent-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Agent Activity</h3>
+                        <p>Execution results from your FinWise AI agents</p>
+                    </div>
+                    <span class="tag" id="orchestration-status">Waiting</span>
+                </div>
+
+                
+<div class="agent-grid" id="agent-activity">
+
+    <div class="agent-card">
+        <div class="agent-icon">₹</div>
+        <div>
+            <h4>Expense Agent</h4>
+            <p>Analyzes transactions, income and spending patterns.</p>
+            <span class="agent-status pending">Waiting</span>
+        </div>
+    </div>
+
+    <div class="agent-card">
+        <div class="agent-icon">▤</div>
+        <div>
+            <h4>Budget Agent</h4>
+            <p>Uses expense analysis to create personalized budget limits.</p>
+            <span class="agent-status pending">Waiting</span>
+        </div>
+    </div>
+
+    <div class="agent-card">
+        <div class="agent-icon">⚠</div>
+        <div>
+            <h4>Anomaly Agent</h4>
+            <p>Uses spending data and budgets to detect unusual activity.</p>
+            <span class="agent-status pending">Waiting</span>
+        </div>
+    </div>
+
+    <div class="agent-card">
+        <div class="agent-icon">✦</div>
+        <div>
+            <h4>Senior Financial Analyst</h4>
+            <p>Combines agent findings into a comprehensive financial report.</p>
+            <span class="agent-status pending">Waiting</span>
+        </div>
+    </div>
+
+</div>
+
+
+
+
+<div class="agent-workflow">
+
+    <h4>Agent Collaboration Workflow</h4>
+    <p class="workflow-description">
+        Each agent uses the previous agent's results to make the next decision.
+    </p>
+
+    <div class="workflow-step">
+        <span>1</span>
+        <div>
+            <strong>Expense Agent</strong>
+            <p>Analyzes transactions and identifies spending patterns.</p>
+            <small>OUTPUT: Income · Expenses · Category Totals · Merchants</small>
+            <p class="workflow-result" id="expense-workflow-result">
+                Waiting for analysis...
+            </p>
+        </div>
+    </div>
+
+    <div class="workflow-arrow">↓</div>
+
+    <div class="workflow-step">
+        <span>2</span>
+        <div>
+            <strong>Budget Agent</strong>
+            <p>Uses expense analysis to create personalized budget limits.</p>
+            <small>OUTPUT: Category Budgets · Savings Target · Spending Limit</small>
+            <p class="workflow-result" id="budget-workflow-result">
+                Waiting for analysis...
+            </p>
+        </div>
+    </div>
+
+    <div class="workflow-arrow">↓</div>
+
+    <div class="workflow-step">
+        <span>3</span>
+        <div>
+            <strong>Anomaly Agent</strong>
+            <p>Checks unusual transactions and compares spending against budgets.</p>
+            <small>OUTPUT: Transaction Alerts · Budget Alerts · Spending Patterns</small>
+            <p class="workflow-result" id="anomaly-workflow-result">
+                Waiting for analysis...
+            </p>
+        </div>
+    </div>
+
+    <div class="workflow-arrow">↓</div>
+
+    <div class="workflow-step">
+        <span>4</span>
+        <div>
+            <strong>Senior Financial Analyst</strong>
+            <p>Combines specialist agent findings into a financial report.</p>
+            <small>OUTPUT: Financial Summary · Risks · Recommendations</small>
+            <p class="workflow-result" id="analyst-workflow-result">
+                Waiting for analysis...
+            </p>
+        </div>
+    </div>
+
+</div>
+
+
+                
+            </section>
+
+
+
+
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <p>Total Income</p>
+                    <h2 id="income">₹0</h2>
+                    <span class="stat-note">Recorded income</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Total Expenses</p>
+                    <h2 id="expenses">₹0</h2>
+                    <span class="stat-note">Recorded spending</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Remaining Balance</p>
+                    <h2 id="balance">₹0</h2>
+                    <span class="stat-note">Income minus expenses</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Anomaly Alerts</p>
+                    <h2 id="anomaly-count">0</h2>
+                    <span class="stat-note">Transactions to review</span>
+                </div>
+
+            </section>
+
+
+            <section class="content-grid" id="spending">
+
+                <div class="panel chart-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Spending Breakdown</h3>
+                            <p>Expenses by category</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="spendingChart"></canvas>
+                    </div>
+                </div>
+
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Spending Categories</h3>
+                            <p>Where your money goes</p>
+                        </div>
+                    </div>
+
+                    <div id="category-list">
+                        <p class="muted">Loading categories...</p>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <section class="panel" id="budgets">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Smart Budget Plan</h3>
+                        <p>AI-generated monthly budget</p>
+                    </div>
+                    <span class="tag">20% Savings Target</span>
+                </div>
+
+                <div class="budget-summary">
+                    <div>
+                        <p>Monthly Savings Target</p>
+                        <h2 id="savings-target">₹0</h2>
+                    </div>
+
+                    <div>
+                        <p>Recommended Spending Limit</p>
+                        <h2 id="spending-limit">₹0</h2>
+                    </div>
+
+                    <div>
+                        <p>Required Reduction</p>
+                        <h2 id="required-reduction">₹0</h2>
+                    </div>
+                </div>
+
+                <div id="budget-list"></div>
+            </section>
+
+
+            <section class="panel" id="alerts">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Anomaly Detection</h3>
+                        <p>Unusual transactions identified by your AI agent</p>
+                    </div>
+                    <span class="tag warning" id="alert-tag">0 Alerts</span>
+                </div>
+
+                <div id="anomaly-list">
+                    <p class="muted">Loading anomaly analysis...</p>
+                </div>
+
+                <p class="disclaimer">
+                    Statistical alerts are for review and do not confirm fraud.
+                </p>
+            </section>
+
+
+            <section class="content-grid" id="insights">
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Frequent Merchants</h3>
+                            <p>Your repeated spending destinations</p>
+                        </div>
+                    </div>
+
+                    <div id="merchant-list"></div>
+                </div>
+
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>AI Financial Insights</h3>
+                            <p>Recommendations from your Expense Agent</p>
+                        </div>
+                    </div>
+
+                    <div id="ai-insights" class="insights-text">
+                        Loading AI insights...
+                    </div>
+                </div>
+
+            </section>
+
+
+            <section class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Senior Financial Analyst Report</h3>
+                        <p>Combined intelligence from all specialist agents</p>
+                    </div>
+                </div>
+
+                <div id="financial-report" class="report">
+                    Run your analysis to generate a report.
+                </div>
+            </section>
+
+
+            <footer>
+                <p>FinWise — Multi-Agent Personal Finance Intelligence</p>
+                <p>Built for RAG-A-THON 2026</p>
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script src="/static/js/app.js"></script>
+
+</body>
+</html>

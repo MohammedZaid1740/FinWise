@@ -1,0 +1,22 @@
+date,description,amount,type,category
+2026-11-01,Monthly Salary,45000,income,Income
+2026-11-02,Apartment Rent,12000,expense,Housing
+2026-11-03,Swiggy Food Order,350,expense,Food
+2026-11-04,Uber Ride,180,expense,Transport
+2026-11-05,Amazon Shopping,2499,expense,Shopping
+2026-11-06,Electricity Bill,1200,expense,Bills
+2026-11-07,Netflix Subscription,649,expense,Entertainment
+2026-11-08,Grocery Store,1800,expense,Groceries
+2026-11-09,Restaurant Dinner,950,expense,Food
+2026-11-10,Uber Ride,220,expense,Transport
+2026-11-11,Swiggy Food Order,480,expense,Food
+2026-11-12,Mobile Recharge,399,expense,Bills
+2026-11-13,Amazon Shopping,4500,expense,Shopping
+2026-11-14,Grocery Store,1600,expense,Groceries
+2026-11-15,Spotify Subscription,119,expense,Entertainment
+2026-11-16,Restaurant Dinner,1250,expense,Food
+2026-11-17,Uber Ride,200,expense,Transport
+2026-11-18,Swiggy Food Order,520,expense,Food
+2026-11-19,Electricity Bill,1150,expense,Bills
+2026-11-20,Amazon Shopping,8999,expense,Shopping
+2026-11-21,Test Coffee Purchase,150,expense,Food
