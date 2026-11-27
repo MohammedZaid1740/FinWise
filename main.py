@@ -9,7 +9,7 @@ from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
-from app.database import initialize_db
+from app.database import initialize_db, get_connection
 from app.agents.analyst_agent import generate_financial_report
 from app.services.transaction_service import import_transactions
 
@@ -24,14 +24,40 @@ app = FastAPI(
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 DATA_DIR = BASE_DIR / "data"
+SAMPLE_CSV = DATA_DIR / "sample_transactions.csv"
 
 MAX_FILE_SIZE = 5 * 1024 * 1024
 
 
 @app.on_event("startup")
 def startup():
+
     DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Initialize the database.
     initialize_db()
+
+    # Check whether the database already contains transactions.
+    connection = get_connection()
+
+    try:
+        result = connection.execute(
+            "SELECT COUNT(*) FROM transactions"
+        ).fetchone()
+
+        transaction_count = result[0]
+
+    finally:
+        connection.close()
+
+    # Import sample transactions if the database is empty.
+    if transaction_count == 0 and SAMPLE_CSV.exists():
+
+        imported_count = import_transactions(SAMPLE_CSV)
+
+        print(
+            f"FinWise initialized with {imported_count} sample transactions."
+        )
 
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
@@ -59,15 +85,11 @@ async def upload_csv(file: UploadFile = File(...)):
 
     try:
 
-        # STEP 1: Validate the uploaded filename.
-
         if not file.filename or not file.filename.lower().endswith(".csv"):
             raise HTTPException(
                 status_code=400,
                 detail="Please upload a CSV file."
             )
-
-        # STEP 2: Read the file and check its size.
 
         data = await file.read(MAX_FILE_SIZE + 1)
 
@@ -83,11 +105,7 @@ async def upload_csv(file: UploadFile = File(...)):
                 detail="File is too large. Maximum size is 5 MB."
             )
 
-        # STEP 3: Decode the CSV file.
-
         text = data.decode("utf-8-sig")
-
-        # STEP 4: Validate required CSV columns.
 
         reader = csv.DictReader(io.StringIO(text))
 
@@ -110,8 +128,6 @@ async def upload_csv(file: UploadFile = File(...)):
                 detail="CSV must contain: date, description, amount, type."
             )
 
-        # STEP 5: Create a unique temporary CSV file.
-
         with tempfile.NamedTemporaryFile(
             mode="w",
             encoding="utf-8",
@@ -124,8 +140,6 @@ async def upload_csv(file: UploadFile = File(...)):
 
             temporary_file.write(text)
             temporary_path = Path(temporary_file.name)
-
-        # STEP 6: Import transactions into the database.
 
         imported_count = import_transactions(temporary_path)
 
@@ -151,8 +165,6 @@ async def upload_csv(file: UploadFile = File(...)):
         )
 
     finally:
-
-        # STEP 7: Always clean up the temporary file.
 
         if temporary_path is not None:
             try:
